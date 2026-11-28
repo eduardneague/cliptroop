@@ -23,9 +23,12 @@ export const checkText = (a: Pick<Product, "check">) => (a.check ? `${CHECK_LABE
  * they dont work or not"), on each product: Verified (green, the link and the code work), Not working (red), or Not
  * verified (nobody checked yet). Who checked and when on pointing at it. The people who manage sponsorships click it
  * to mark it (again: a new date); the database keeps who and when, and takes the mark away when the link or the code
- * it goes by changes (the company's too). `compact`: the icon alone (a phone's name line).
+ * it goes by changes (the company's too). `compact`: the icon alone (a phone's name line). 1.60.3 (the owner: "the not
+ * verified thing is badly designed on smaller devices"): no dashed box; with its words Not verified is quiet (faint
+ * words and a ring: it's most products), as an icon a faint square like the other two; no chip is wider than its
+ * column (its words give way); and `column` (the table's) is the icon alone below xl, where the column is narrow.
  */
-export function VerifyChip({ product, compact = false }: { product: Product; compact?: boolean }) {
+export function VerifyChip({ product, compact = false, column = false }: { product: Product; compact?: boolean; column?: boolean }) {
   const ctx = useAffiliates();
   const toast = useToast();
   const btn = useRef<HTMLButtonElement>(null);
@@ -46,10 +49,16 @@ export function VerifyChip({ product, compact = false }: { product: Product; com
       ) : (
         <span className="w-2 h-2 rounded-full border-[1.5px] border-current flex-shrink-0" aria-hidden />
       )}
-      <span className={compact ? "sr-only" : ""}>{CHECK_LABEL[state]}</span>
+      <span className={compact ? "sr-only" : column ? "max-xl:sr-only truncate" : "truncate"}>{CHECK_LABEL[state]}</span>
     </>
   );
-  const cls = `relative z-10 inline-flex items-center gap-1 rounded-md font-bold whitespace-nowrap text-[11px] ${compact ? "w-6 h-6 justify-center" : "px-2 h-6"} ${state === "none" ? "border border-dashed border-line/30 text-ink-faint" : ""}`;
+  // The icon alone, a 24 px square, or the icon and its words. Not verified: a faint square like the others' as an icon
+  // (a ring alone looked like a stray dot), none with its words, its ring lined up with the words above it.
+  const shape = compact ? "w-6 justify-center flex-shrink-0" : column ? "max-xl:w-6 max-xl:justify-center max-xl:flex-shrink-0 xl:px-2" : "px-2";
+  const none = compact ? "bg-line/[0.07]" : column ? "max-xl:bg-line/[0.07] xl:-ml-2" : "-ml-2";
+  const cls = `relative z-10 inline-flex items-center gap-1 rounded-md whitespace-nowrap text-[11px] min-w-0 max-w-full h-6 ${shape} ${
+    state === "none" ? `font-semibold text-ink-faint ${none}` : "font-bold"
+  }`;
   const style = state === "none" ? undefined : { color: wordColor(c), background: `color-mix(in srgb, ${c} 14%, rgb(var(--surface)))` };
 
   if (!ctx?.manage)
@@ -89,7 +98,7 @@ export function VerifyChip({ product, compact = false }: { product: Product; com
         aria-busy={busy || undefined}
         aria-label={`${a.name}: ${CHECK_LABEL[state]}. Mark it`}
         title={`${said}. Click to mark it.`}
-        className={`${cls} transition-[filter,background-color] hover:brightness-95 ${state === "none" ? "hover:text-ink hover:border-line/50" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber`}
+        className={`${cls} transition-[filter,background-color,color] ${state === "none" ? "hover:text-ink hover:bg-line/10" : "hover:brightness-95"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber`}
         style={style}
       >
         {face}

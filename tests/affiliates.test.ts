@@ -613,6 +613,35 @@ function walk(dir: string, out: string[] = []): string[] {
   const companyMenu = menu.slice(menu.indexOf("export function CompanyMenu"), menu.indexOf("export function ProductMenu"));
   ok(/\{manage && c\.login && \(/.test(companyMenu) && /ctx\?\.copyPart\(c, "password"\)/.test(companyMenu) && /ctx\?\.show\(c\)/.test(companyMenu) && !/copyPart|show\(/.test(menu.slice(menu.indexOf("export function ProductMenu"))), "the login's show and copy, in the company's ⋯ for the people let in (not a product's)");
   ok(/if \(c\.login && !\(await ctx\.ensureUnlocked\(\)\)\) return;/.test(companyMenu) && /deleteCompanies\(ctx\.teamId, \[c\.id\]\)/.test(companyMenu), "deleting a company with a login: the password first");
+  // 1.60.3 (the owner: "the not verified thing is badly designed on smaller devices"): nothing in a product's name
+  // column runs over Verified (a video's title can't wrap, so its chip is never wider than the column; the pills are cut
+  // at its edge), and Not verified isn't a dashed box. Below xl the column is the icon alone, so the name has room
+  // where each layout starts.
+  const bitsSrc = read("modules/affiliates/components/bits.tsx");
+  ok((bitsSrc.match(/\$\{wide \? "max-w-full" : "max-w-\[min\(15rem,100%\)\]"\}/g) ?? []).length === 2 && !/max-w-\[15rem\]/.test(bitsSrc) && /"lg:hidden min-w-0 max-w-\[min\(15rem,100%\)\]"/.test(tableSrc), "a video's chip under the name: never wider than the name's column");
+  ok(/"flex items-center gap-1\.5 flex-shrink-0 max-w-full overflow-hidden">\s*\{p\.kinds/.test(tableSrc), "…nor its pills (the name gives way first, then they're cut at its edge)");
+  const verifySrc = read("modules/affiliates/components/verify-chip.tsx");
+  ok(!/border-dashed/.test(verifySrc) && /min-w-0 max-w-full h-6 \$\{shape\}/.test(verifySrc) && /compact \? "sr-only" : column \? "max-xl:sr-only truncate" : "truncate"/.test(verifySrc), "Verified or not: no dashed box, never wider than its column (its words give way)");
+  ok(/const none = compact \? "bg-line\/\[0\.07\]" : column \? "max-xl:bg-line\/\[0\.07\] xl:-ml-2" : "-ml-2";/.test(verifySrc) && /"hover:text-ink hover:bg-line\/10"/.test(verifySrc), "…Not verified: a faint square as an icon, quiet with its words");
+  ok(/<VerifyChip product=\{p\} column \/>/.test(tableSrc) && /hidden md:block h-6 w-6 xl:w-20 rounded-md/.test(read("modules/affiliates/components/list-skeletons.tsx")), "…the table's: the icon alone below xl (and so while it loads)");
+  // How wide the name's column is where each layout starts: the other columns take their widest first (a minmax(0, …)
+  // fills before the 1fr does). The sidebar, the page's sides, the table's border, a product row's padding, 12 px gaps.
+  const { BREAKPOINTS } = await import("../lib/breakpoints");
+  const trackPx = (t: string) => {
+    const m = t.match(/^(?:minmax\(0,)?([\d.]+)(px|rem)\)?$/);
+    return m ? Number(m[1]) * (m[2] === "rem" ? 16 : 1) : NaN;
+  };
+  const tracksAt = (bp: "md" | "lg" | "xl" | "2xl") => cols.TABLE_COLS.product.match(new RegExp(`(?:^| )${bp}:grid-cols-\\[([^\\]]+)\\]`))?.[1].split("_") ?? [];
+  const sideW = Number(read("components/ui/sidebar.tsx").match(/hidden md:flex w-\[(\d+)px\]/)?.[1]);
+  const pageX = Number(read("app/(dashboard)/sponsorships/page.tsx").match(/px-4 sm:px-(\d+) /)?.[1]) * 4;
+  const nameAt = (bp: "md" | "lg" | "xl" | "2xl") => {
+    const tracks = tracksAt(bp);
+    const rowWidth = BREAKPOINTS[bp] - sideW - 2 * pageX - 2 - treePad.md - 12;
+    return rowWidth - tracks.filter((t) => t !== "minmax(0,1fr)").reduce((a, t) => a + trackPx(t), 0) - 12 * (tracks.length - 1);
+  };
+  const names = { md: nameAt("md"), lg: nameAt("lg"), xl: nameAt("xl"), "2xl": nameAt("2xl") };
+  ok(sideW === 236 && pageX === 40 && names.md >= 40 && names.lg >= 120 && names.xl >= 120 && names["2xl"] >= 240, `…the name's room where each layout starts (it was 6 px at md, 50 at lg): ${JSON.stringify(names)}`);
+  ok(trackPx(tracksAt("md")[2]) === 72 && trackPx(tracksAt("lg")[2]) === 72 && trackPx(tracksAt("xl")[2]) === 112 && /inline-flex items-center gap-0\.5/.test(read("modules/affiliates/components/platform-links.tsx")), "…Verified's column: 4.5rem below xl (its heading, and a company's two 32 px icons there), 7rem from xl");
 
   // The page, in the app.
   const nav = read("lib/nav-items.ts");

@@ -47,7 +47,7 @@ export function AffiliatesTableSkeleton({ count = 4 }: { count?: number }) {
                 <Skeleton className={`h-3.5 ${["w-2/5", "w-1/3", "w-1/2", "w-[45%]"][(c + i) % 4]}`} />
                 <Skeleton className="h-2.5 w-32 xl:hidden" />
               </div>
-              <Skeleton className="hidden md:block h-6 w-20 rounded-md" />
+              <Skeleton className="hidden md:block h-6 w-6 xl:w-20 rounded-md" />
               <Skeleton className="hidden md:block h-7 w-24 rounded-md" />
               <Skeleton className="hidden md:block h-3.5 w-10" />
               <Skeleton className="hidden lg:block h-6 w-40 rounded-md" />

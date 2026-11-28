@@ -83,7 +83,7 @@ export function VideoChip({ video, wide = false }: { video: LinkedVideo; wide?: 
   const Icon = video.kind === "short" ? ShortsIcon : VideoIcon;
   if (video.source === "channel")
     return (
-      <span className={`relative z-10 inline-flex items-center gap-1 min-w-0 ${wide ? "max-w-full" : "max-w-[15rem]"}`}>
+      <span className={`relative z-10 inline-flex items-center gap-1 min-w-0 ${wide ? "max-w-full" : "max-w-[min(15rem,100%)]"}`}>
         <a
           href={video.watchUrl ?? undefined}
           target="_blank"
@@ -98,7 +98,7 @@ export function VideoChip({ video, wide = false }: { video: LinkedVideo; wide?: 
       </span>
     );
   return (
-    <span className={`relative z-10 inline-flex items-center gap-1 min-w-0 ${wide ? "max-w-full" : "max-w-[15rem]"}`}>
+    <span className={`relative z-10 inline-flex items-center gap-1 min-w-0 ${wide ? "max-w-full" : "max-w-[min(15rem,100%)]"}`}>
       <Link
         href={video.kind === "short" ? `/shorts/${video.id}` : `/videos/${video.id}`}
         title={`${video.kind === "short" ? "Short" : "Long video"}${video.number !== null ? ` #${video.number}` : ""}: ${video.title} (${video.stageLabel})`}

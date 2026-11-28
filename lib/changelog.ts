@@ -22,6 +22,15 @@ export type { Audience, Change, ChangeKind, Gated, Release, ReleaseHeadline } fr
 
 export const CHANGELOG: Release[] = [
   {
+    version: "1.60.3",
+    date: "2026-11-28",
+    title: "Verified, tidy on smaller screens",
+    changes: [
+      { kind: "fixed", text: "On smaller screens, a product's video under its name no longer runs into the Verified column: its title ends in … instead. Its pills (like Review or Paused) stay inside the name's column too." },
+      { kind: "better", text: "\"Not verified\" is faint words now, without the dashed box. On smaller screens and narrow windows, the table's Verified column shows just the icon (a faint square, a green ✓ or a red ✕; point at it for the words), so product names get more room." },
+    ],
+  },
+  {
     version: "1.60.2",
     date: "2026-11-28",
     title: "Click a product to edit it",

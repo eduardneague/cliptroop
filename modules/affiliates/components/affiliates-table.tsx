@@ -79,12 +79,18 @@ function ProductRow({ product: p, company: c, tab }: { product: Product; company
           <span className="md:hidden flex">
             <VerifyChip product={p} compact />
           </span>
-          {p.kinds
-            .filter((k) => k !== tab)
-            .map((k) => (
-              <KindPill key={k} kind={k} />
-            ))}
-          {p.status !== "active" && <StatusPill status={p.status} />}
+          {/* (1.60.3: the name gives way first, as before; with no room even for them, they're cut at the column's
+              edge instead of running over Verified.) */}
+          {(p.kinds.some((k) => k !== tab) || p.status !== "active") && (
+            <span className="flex items-center gap-1.5 flex-shrink-0 max-w-full overflow-hidden">
+              {p.kinds
+                .filter((k) => k !== tab)
+                .map((k) => (
+                  <KindPill key={k} kind={k} />
+                ))}
+              {p.status !== "active" && <StatusPill status={p.status} />}
+            </span>
+          )}
         </div>
         {under && (
           <div className={`flex items-center gap-x-2 gap-y-1 mt-1 flex-wrap text-[12px] text-ink-soft ${under}`}>
@@ -98,8 +104,9 @@ function ProductRow({ product: p, company: c, tab }: { product: Product; company
                 <ProductDeal deal={deal} />
               </span>
             )}
+            {/* (1.60.3: never wider than the name's column: a title can't wrap, so the chip stood out over Verified.) */}
             {videos.map((v) => (
-              <span key={v.kind} className="lg:hidden min-w-0 max-w-full">
+              <span key={v.kind} className="lg:hidden min-w-0 max-w-[min(15rem,100%)]">
                 <VideoChip video={v} />
               </span>
             ))}
@@ -113,7 +120,7 @@ function ProductRow({ product: p, company: c, tab }: { product: Product; company
       </div>
 
       <div className="hidden md:flex min-w-0">
-        <VerifyChip product={p} />
+        <VerifyChip product={p} column />
       </div>
       <div className="hidden md:flex min-w-0">
         <ProductCode deal={deal} company={c} />
